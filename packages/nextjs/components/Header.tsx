@@ -7,9 +7,7 @@ import { usePathname } from "next/navigation";
 import {
   BanknotesIcon,
   Bars3Icon,
-  BugAntIcon,
   CurrencyDollarIcon,
-  MagnifyingGlassIcon,
   SparklesIcon,
 } from "@heroicons/react/24/outline";
 import { FaucetButton, RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
