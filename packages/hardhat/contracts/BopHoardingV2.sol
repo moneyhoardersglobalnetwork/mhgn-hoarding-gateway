@@ -233,6 +233,24 @@ contract BopHoardingV2 is Ownable, Pausable, ReentrancyGuard {
         }
     }
 
+    function previewRewards(address account, uint256 offset, uint256 limit) external view returns (uint256[] memory rewards) {
+        uint256 count = _positions[account].length;
+        if (limit == 0 || limit > MAX_POSITIONS_PER_PAGE || offset > count) revert InvalidPage();
+        uint256 end = offset + limit;
+        if (end > count) end = count;
+        rewards = new uint256[](end - offset);
+        uint256 currentRPT = rewardPerToken();
+        for (uint256 i = offset; i < end; i++) {
+            Position storage position = _positions[account][i];
+            if (block.timestamp < uint256(position.depositedAt) + REWARD_MATURITY) continue;
+            uint256 amount = position.accruedRewards;
+            if (!position.withdrawn && currentRPT > position.rewardPerTokenPaid) {
+                amount += (uint256(position.principal) * (currentRPT - position.rewardPerTokenPaid)) / PRECISION;
+            }
+            rewards[i - offset] = amount;
+        }
+    }
+
     function rewardPerToken() public view returns (uint256) {
         if (totalPrincipalLiability == 0) return rewardPerTokenStored;
         uint256 applicable = block.timestamp < periodFinish ? block.timestamp : periodFinish;
