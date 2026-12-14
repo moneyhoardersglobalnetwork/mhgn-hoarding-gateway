@@ -30,7 +30,7 @@ describe("BopHoardingV2", function () {
   }
 
   it("attributes community donations and company contributions separately", async function () {
-    const { alice, company, token, hoarding, unit } = await deployFixture();
+    const { alice, company, hoarding, unit } = await deployFixture();
     await hoarding.connect(alice).donateCommunityRewards(5n * unit);
     await hoarding.connect(company).donateCompanyRewards(7n * unit);
     expect(await hoarding.rewardReserve()).to.equal(12n * unit);
