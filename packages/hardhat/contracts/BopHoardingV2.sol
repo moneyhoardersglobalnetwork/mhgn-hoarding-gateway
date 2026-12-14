@@ -90,6 +90,7 @@ contract BopHoardingV2 is Ownable, Pausable, ReentrancyGuard {
     error UnauthorizedFundingSource();
     error NoRewardBudget();
     error RewardBudgetTooSmall();
+    error RewardPeriodActive();
 
     constructor(IERC20 token_, address companyTreasury_) {
         if (address(token_) == address(0) || companyTreasury_ == address(0)) revert ZeroAddress();
@@ -196,6 +197,7 @@ contract BopHoardingV2 is Ownable, Pausable, ReentrancyGuard {
     }
 
     function startRewardPeriod() external onlyOwner {
+        if (block.timestamp < periodFinish) revert RewardPeriodActive();
         _updateGlobal();
 
         uint256 budget = rewardReserve + scheduledRewardLiability;
