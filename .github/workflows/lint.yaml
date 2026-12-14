@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: bop-hoarding-v2-${{ github.ref }}
+  group: bop-hoarding-v2-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
