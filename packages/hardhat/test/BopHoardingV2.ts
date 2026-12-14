@@ -88,7 +88,7 @@ describe("BopHoardingV2", function () {
     expect(await token.balanceOf(alice.address)).to.equal(before);
     expect(await hoarding.totalPrincipalLiability()).to.equal(0);
     expect(await hoarding.totalPositionRewardLiability()).to.equal(0);
-    expect(await hoarding.rewardReserve()).to.be.greaterThan(0);
+    expect(await hoarding.scheduledRewardLiability()).to.be.greaterThan(0);
   });
 
   it("distributes a funded period proportionally to stake size", async function () {
@@ -137,11 +137,11 @@ describe("BopHoardingV2", function () {
   it("does not promise rewards beyond the funded reserve", async function () {
     const { alice, token, hoarding, unit } = await deployFixture();
     await hoarding.connect(alice).deposit(10_000n * unit);
-    await fundAndStart((await ethers.getSigners())[0], token, hoarding, 1n);
+    await fundAndStart((await ethers.getSigners())[0], token, hoarding, 604800n);
     await time.increase(7 * 24 * 60 * 60 + 2);
     const preview = await hoarding.previewReward(alice.address, 0);
     expect(preview).to.be.greaterThan(0);
-    expect(preview).to.be.lessThanOrEqual(1n);
+    expect(preview).to.be.lessThanOrEqual(604800n);
     expect(await hoarding.accountedLiabilities()).to.be.lessThanOrEqual(await token.balanceOf(await hoarding.getAddress()));
   });
 
