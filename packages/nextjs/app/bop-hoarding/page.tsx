@@ -50,6 +50,15 @@ const BopHoardingPage = () => {
   const depositAmount = useMemo(() => parseBop(depositInput), [depositInput]);
   const donationAmount = useMemo(() => parseBop(donationInput), [donationInput]);
 
+  const gameAddressValid = /^0x[a-fA-F0-9]{40}$/.test(gameAddressInput);
+
+  const { data: gameAuthorized } = useScaffoldReadContract({
+    contractName: "BopHoardingV2",
+    functionName: "approvedGamingApps",
+    args: [gameAddressValid ? (gameAddressInput as `0x${string}`) : zeroAddress],
+    query: { enabled: Boolean(configured && gameAddressValid) },
+  });
+
   const { data: bopBalance } = useScaffoldReadContract({
     contractName: "BopToken",
     functionName: "balanceOf",
@@ -455,6 +464,7 @@ const BopHoardingPage = () => {
                     <button className="btn btn-outline" disabled={hoardingMining || !paused} onClick={() => runAdminAction("unpause")}>Resume deposits</button>
                     <div className="divider">Gaming app authorization</div>
                     <input className="input input-bordered w-full" placeholder="Gaming contract address" value={gameAddressInput} onChange={event => setGameAddressInput(event.target.value)} />
+                  <p className="text-xs text-base-content/60">Authorization status: {gameAddressValid ? (gameAuthorized ? "Authorized" : "Not authorized") : "Enter a valid contract address"}</p>
                     <div className="flex gap-2">
                       <button className="btn btn-sm btn-success flex-1" disabled={hoardingMining} onClick={() => runAdminAction("authorize")}>Authorize</button>
                       <button className="btn btn-sm btn-error btn-outline flex-1" disabled={hoardingMining} onClick={() => runAdminAction("revoke")}>Revoke</button>
