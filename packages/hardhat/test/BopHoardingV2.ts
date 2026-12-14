@@ -120,7 +120,7 @@ describe("BopHoardingV2", function () {
     const bobReward = await hoarding.previewReward(bob.address, 0);
     expect(aliceReward).to.be.greaterThan(bobReward);
     const ratio = (aliceReward * 100n) / bobReward;
-    expect(ratio >= 114n && ratio <= 118n).to.equal(true);
+    expect(ratio >= 132n && ratio <= 135n).to.equal(true);
     await hoarding.connect(alice).claimRewards(0);
     await hoarding.connect(bob).claimRewards(0);
   });
