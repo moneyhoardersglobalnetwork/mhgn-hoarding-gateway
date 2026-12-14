@@ -48,6 +48,20 @@ const externalContracts = {
   },
   {
     "type": "function",
+    "name": "donateCompanyRewards",
+    "stateMutability": "nonpayable",
+    "inputs": [{ "name": "amount", "type": "uint256" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "setGamingApp",
+    "stateMutability": "nonpayable",
+    "inputs": [{ "name": "app", "type": "address" }, { "name": "authorized", "type": "bool" }],
+    "outputs": []
+  },
+  {
+    "type": "function",
     "name": "donateCommunityRewards",
     "stateMutability": "nonpayable",
     "inputs": [
