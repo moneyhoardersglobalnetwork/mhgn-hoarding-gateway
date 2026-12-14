@@ -7,9 +7,7 @@ import { usePathname } from "next/navigation";
 import {
   BanknotesIcon,
   Bars3Icon,
-  BugAntIcon,
   CurrencyDollarIcon,
-  MagnifyingGlassIcon,
   SparklesIcon,
 } from "@heroicons/react/24/outline";
 import { FaucetButton, RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
@@ -30,6 +28,11 @@ export const menuLinks: HeaderMenuLink[] = [
     label: "BOP UI",
     href: "/bop-ui",
     icon: <CurrencyDollarIcon className="h-4 w-4" />,
+  },
+  {
+    label: "BOP Hoarding V2",
+    href: "/bop-hoarding",
+    icon: <SparklesIcon className="h-4 w-4" />,
   },
   {
     label: "MHGD UI",

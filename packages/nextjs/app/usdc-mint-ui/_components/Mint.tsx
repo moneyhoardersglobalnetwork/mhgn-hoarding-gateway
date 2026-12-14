@@ -15,7 +15,7 @@ export const Mint = () => {
   return (
     <div className="grid justify-center items-center bg-black relative pb-10">
       <h1 className="text-center mb-8">
-        <span className="block text-2xl mb-2">You've entered</span>
+        <span className="block text-2xl mb-2">You&apos;ve entered</span>
         <span className="block text-4xl font-bold">The</span>
         <span className="block text-4xl font-bold">MHGD MINT</span>
         MHGD can only be minted using USDC & DAI StableCoins.
