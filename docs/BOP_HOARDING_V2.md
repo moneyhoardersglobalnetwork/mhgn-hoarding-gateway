@@ -14,7 +14,7 @@ Proposed non-upgradeable replacement. It is unaudited and must not be deployed t
 - Funding is held in an unallocated reserve until the owner starts a seven-day reward period.
 - During a reward period, BOP emissions accrue through a reward-per-token accumulator. At each point in time, the period's emission is shared pro-rata among the BOP principal then staked. A position's total allocation therefore reflects both its principal amount and how long it participated while the period was active.
 - Deposits made while a period is active participate from their deposit time onward. A position withdrawn before six days forfeits its accrued reward; that amount returns to the unallocated reserve.
-- The owner can restart a period. Any remaining scheduled budget plus the unallocated reserve is rolled into a fresh seven-day period; previously accrued user reward liabilities remain separate and are not rescheduled.
+- The owner can start the next period only after the current seven-day period finishes. Any remaining scheduled budget plus the unallocated reserve is rolled into the next seven-day period; previously accrued user reward liabilities remain separate and are not rescheduled. Active periods cannot be reset early, preventing an owner from changing the reward rate mid-period.
 - There is no fixed APR, APY, guaranteed payout, or promise that a reward period will be funded. Actual rewards depend on BOP contributed, the schedule, and competing stake.
 - Reward claims are made per position after its six-day maturity.
 - The owner can pause new deposits only. Withdrawals and claims remain available while paused.
