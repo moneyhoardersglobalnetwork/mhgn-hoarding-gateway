@@ -43,5 +43,11 @@ jobs:
       - name: Check Next.js types
         run: yarn next:check-types
 
+      - name: Build Next.js
+        run: yarn next:build
+        env:
+          NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID: "00000000000000000000000000000000"
+          NEXT_PUBLIC_BOP_HOARDING_V2_ADDRESS: "0x0000000000000000000000000000000000000000"
+
       - name: Lint Hardhat
         run: yarn hardhat:lint --max-warnings=0
