@@ -162,6 +162,7 @@ const BopHoardingPage = () => {
   const count = Number(positionCount ?? 0n);
   const isOwner = Boolean(address && owner && address.toLowerCase() === owner.toLowerCase());
   const isCompanyTreasury = Boolean(address && companyTreasury && address.toLowerCase() === companyTreasury.toLowerCase());
+  const periodIsActive = Boolean(periodFinish && Date.now() / 1000 < Number(periodFinish));
   const enoughDepositAllowance = Boolean(depositAmount && allowance !== undefined && allowance >= depositAmount);
   const enoughDonationAllowance = Boolean(donationAmount && allowance !== undefined && allowance >= donationAmount);
 
@@ -437,7 +438,7 @@ const BopHoardingPage = () => {
                   <div className="card-body">
                     <h2 className="card-title text-xl">Protocol controls</h2>
                     <p className="text-sm text-base-content/70">Owner-only controls. Starting a period distributes the remaining scheduled budget plus the unallocated reserve over seven days.</p>
-                    <button className="btn btn-primary" disabled={hoardingMining || ((rewardReserve ?? 0n) + (scheduledRewards ?? 0n) === 0n)} onClick={() => runAdminAction("start")}>Start / restart 7-day reward period</button>
+                    <button className="btn btn-primary" disabled={hoardingMining || periodIsActive || ((rewardReserve ?? 0n) + (scheduledRewards ?? 0n) === 0n)} onClick={() => runAdminAction("start")}>Start next 7-day reward period</button>
                     <button className="btn btn-outline" disabled={hoardingMining || Boolean(paused)} onClick={() => runAdminAction("pause")}>Pause new deposits</button>
                     <button className="btn btn-outline" disabled={hoardingMining || !paused} onClick={() => runAdminAction("unpause")}>Resume deposits</button>
                     <div className="divider">Gaming app authorization</div>
