@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 import {
   BanknotesIcon,
   Bars3Icon,
-  ChevronDownIcon,
   CurrencyDollarIcon,
   HomeIcon,
   SparklesIcon,
@@ -42,12 +41,7 @@ export const HeaderMenuLinks = ({ onNavigate }: { onNavigate?: () => void }) => 
         const isActive = pathname === href;
         return (
           <li key={href}>
-            <Link
-              href={href}
-              aria-current={isActive ? "page" : undefined}
-              onClick={onNavigate}
-              className={`mhgn-nav-link ${isActive ? "active" : ""}`}
-            >
+            <Link href={href} aria-current={isActive ? "page" : undefined} onClick={onNavigate} className="mhgn-nav-link">
               {icon}
               <span>{label}</span>
             </Link>
@@ -61,6 +55,7 @@ export const HeaderMenuLinks = ({ onNavigate }: { onNavigate?: () => void }) => 
 /** Responsive MHGN site navigation */
 export const Header = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const pathname = usePathname();
   const burgerMenuRef = useRef<HTMLDivElement>(null);
   useOutsideClick(
     burgerMenuRef,
@@ -76,47 +71,41 @@ export const Header = () => {
               <Image alt="MHGN Hoarding Gateway" src="/logo.png" fill priority sizes="(max-width: 640px) 128px, 160px" className="object-contain object-left" />
             </Link>
           </div>
-
           <nav aria-label="Main navigation" className="hidden xl:block">
             <ul className="flex items-center gap-1">
-              <HeaderMenuLinks />
+              {menuLinks.map(({ label, href, icon }) => (
+                <li key={href}>
+                  <Link href={href} aria-current={pathname === href ? "page" : undefined} className="mhgn-nav-link">
+                    {icon}<span>{label}</span>
+                  </Link>
+                </li>
+              ))}
             </ul>
           </nav>
         </div>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <div className="hidden sm:block">
-            <FaucetButton />
-          </div>
-          <div className="wallet-connect-shell">
-            <RainbowKitCustomConnectButton />
-          </div>
-
+          <div className="hidden sm:block"><FaucetButton /></div>
+          <div className="wallet-connect-shell"><RainbowKitCustomConnectButton /></div>
           <div className="relative xl:hidden" ref={burgerMenuRef}>
-            <button
-              type="button"
-              aria-label={isDrawerOpen ? "Close navigation" : "Open navigation"}
-              aria-expanded={isDrawerOpen}
+            <button type="button" aria-label={isDrawerOpen ? "Close navigation" : "Open navigation"} aria-expanded={isDrawerOpen}
               onClick={() => setIsDrawerOpen(open => !open)}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition hover:bg-white/20"
-            >
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition hover:bg-white/20">
               {isDrawerOpen ? <XMarkIcon className="h-5 w-5" /> : <Bars3Icon className="h-5 w-5" />}
             </button>
             {isDrawerOpen && (
               <div className="absolute right-0 top-12 z-50 w-[min(88vw,340px)] rounded-2xl border border-violet-200/20 bg-[#201a35] p-3 shadow-2xl">
-                <div className="mb-2 flex items-center justify-between px-2 py-1">
-                  <div>
-                    <p className="m-0 text-xs font-bold uppercase tracking-[0.18em] text-violet-200">MHGN Gateway</p>
-                    <p className="m-0 text-xs text-white/55">Explore the ecosystem</p>
-                  </div>
-                  <ChevronDownIcon className="h-4 w-4 rotate-180 text-white/50" />
+                <div className="mb-2 px-2 py-1">
+                  <p className="m-0 text-xs font-bold uppercase tracking-[0.18em] text-violet-200">MHGN Gateway</p>
+                  <p className="m-0 text-xs text-white/55">Explore the ecosystem</p>
                 </div>
                 <ul className="flex flex-col gap-1" onClick={() => setIsDrawerOpen(false)}>
                   {menuLinks.map(({ label, href, icon, description }) => {
-                    const active = usePathname() === href;
+                    const active = pathname === href;
                     return (
                       <li key={href}>
-                        <Link href={href} aria-current={active ? "page" : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-3 transition ${active ? "bg-violet-200 text-[#241638]" : "text-white hover:bg-white/10"}`}>
+                        <Link href={href} aria-current={active ? "page" : undefined}
+                          className={`flex items-center gap-3 rounded-xl px-3 py-3 transition ${active ? "bg-violet-200 text-[#241638]" : "text-white hover:bg-white/10"}`}>
                           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-400/15">{icon}</span>
                           <span className="min-w-0">
                             <span className="block text-sm font-semibold">{label}</span>
@@ -127,9 +116,7 @@ export const Header = () => {
                     );
                   })}
                 </ul>
-                <div className="mt-3 border-t border-white/10 pt-3 sm:hidden">
-                  <FaucetButton />
-                </div>
+                <div className="mt-3 border-t border-white/10 pt-3 sm:hidden"><FaucetButton /></div>
               </div>
             )}
           </div>
