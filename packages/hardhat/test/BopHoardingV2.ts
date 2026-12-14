@@ -130,8 +130,8 @@ describe("BopHoardingV2", function () {
     await fundAndStart((await ethers.getSigners())[0], token, hoarding, 12n * unit);
     await time.increase(7 * 24 * 60 * 60 + 2);
     await hoarding.startRewardPeriod();
-    expect(await hoarding.rewardReserve()).to.be.greaterThan(0);
-    expect(await hoarding.scheduledRewardLiability()).to.be.greaterThan(0);
+    expect(await hoarding.rewardReserve()).to.equal(0);
+    expect(await hoarding.scheduledRewardLiability()).to.equal(12n * unit);
   });
 
   it("does not promise rewards beyond the funded reserve", async function () {
