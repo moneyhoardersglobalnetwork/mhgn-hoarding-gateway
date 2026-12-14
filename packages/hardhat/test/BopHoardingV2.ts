@@ -100,8 +100,8 @@ describe("BopHoardingV2", function () {
     await time.increase(7 * 24 * 60 * 60 + 2);
     const alicePreview = await hoarding.previewReward(alice.address, 0);
     const bobPreview = await hoarding.previewReward(bob.address, 0);
-    expect(alicePreview).to.be.closeTo(17_500000000000000000n, 10_000_000_000n);
-    expect(bobPreview).to.be.closeTo(52_500000000000000000n, 10_000_000_000n);
+    expect(alicePreview > 17_500000000000000000n ? alicePreview - 17_500000000000000000n : 17_500000000000000000n - alicePreview).to.be.lte(10_000_000_000n);
+    expect(bobPreview > 52_500000000000000000n ? bobPreview - 52_500000000000000000n : 52_500000000000000000n - bobPreview).to.be.lte(10_000_000_000n);
     expect(bobPreview).to.be.greaterThan(alicePreview * 2n);
     await hoarding.connect(alice).claimRewards(0);
     await hoarding.connect(bob).claimRewards(0);
@@ -120,7 +120,7 @@ describe("BopHoardingV2", function () {
     const bobReward = await hoarding.previewReward(bob.address, 0);
     expect(aliceReward).to.be.greaterThan(bobReward);
     const ratio = (aliceReward * 100n) / bobReward;
-    expect(ratio).to.be.closeTo(116n, 2n);
+    expect(ratio >= 114n && ratio <= 118n).to.equal(true);
     await hoarding.connect(alice).claimRewards(0);
     await hoarding.connect(bob).claimRewards(0);
   });
