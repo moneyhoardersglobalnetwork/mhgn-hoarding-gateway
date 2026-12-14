@@ -15,7 +15,8 @@ import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
  * Positions withdrawn before 6 days earn no reward. Positions withdrawn after
  * 6 days are eligible for simple, non-compounding 6% APR, capped at 365 days.
  * Reward credits are capped to the unallocated funded reserve at withdrawal.
- * Allocation is first-come-first-served; no unfunded reward debt is created.
+ * Allocation remains first-come-first-served in this version; no unfunded
+ * reward debt is created. Funding sources are attributed on-chain.
  *
  * Deploy a fresh instance with the verified BOP token address. Do not migrate
  * old positions automatically. This contract is unaudited until independently
@@ -30,6 +31,10 @@ contract BopHoardingV2 is Ownable, Pausable, ReentrancyGuard {
     uint256 public constant MAX_REWARD_DURATION = 365 days;
     uint256 public constant MIN_EARLY_WITHDRAWAL = 6 minutes;
     uint256 public constant REWARD_MATURITY = 6 days;
+
+    enum FundingSource { CommunityDonation, CompanyContribution, GamingFees }
+    address public immutable companyTreasury;
+    mapping(address => bool) public approvedGamingApps;
 
     IERC20 public immutable stakingToken;
 
@@ -52,7 +57,8 @@ contract BopHoardingV2 is Ownable, Pausable, ReentrancyGuard {
 
     event Deposited(address indexed account, uint256 indexed positionId, uint256 amount, uint256 depositedAt);
     event PrincipalWithdrawn(address indexed account, uint256 indexed positionId, uint256 principal, uint256 rewardCredited, bool matured);
-    event RewardsFunded(address indexed funder, uint256 amount);
+    event RewardsFunded(address indexed funder, FundingSource indexed source, uint256 amount);
+    event GamingAppAuthorizationChanged(address indexed app, bool authorized);
     event RewardsClaimed(address indexed account, uint256 amount);
     event DepositsPaused(address indexed account);
     event DepositsUnpaused(address indexed account);
@@ -66,10 +72,12 @@ contract BopHoardingV2 is Ownable, Pausable, ReentrancyGuard {
     error NoRewardsAvailable();
     error UnsupportedTokenBehavior();
     error InsolventAccounting();
+    error UnauthorizedFundingSource();
 
-    constructor(IERC20 token_) {
-        if (address(token_) == address(0)) revert ZeroAddress();
+    constructor(IERC20 token_, address companyTreasury_) {
+        if (address(token_) == address(0) || companyTreasury_ == address(0)) revert ZeroAddress();
         stakingToken = token_;
+        companyTreasury = companyTreasury_;
     }
 
     function deposit(uint256 amount) external whenNotPaused nonReentrant returns (uint256 positionId) {
@@ -147,20 +155,40 @@ contract BopHoardingV2 is Ownable, Pausable, ReentrancyGuard {
         emit RewardsClaimed(msg.sender, amount);
     }
 
-    /// @notice Anyone can fund rewards. Fee-on-transfer tokens are rejected.
-    function fundRewards(uint256 amount) external nonReentrant {
-        if (amount == 0) revert ZeroAmount();
+    /// @notice Anyone may make a voluntary community reward donation.
+    function donateCommunityRewards(uint256 amount) external nonReentrant {
+        _fundRewards(amount, FundingSource.CommunityDonation);
+    }
 
+    /// @notice Only the designated company treasury may contribute company funds.
+    function donateCompanyRewards(uint256 amount) external nonReentrant {
+        if (msg.sender != companyTreasury) revert UnauthorizedFundingSource();
+        _fundRewards(amount, FundingSource.CompanyContribution);
+    }
+
+    /// @notice Only owner-approved game contracts may remit their BOP fee share.
+    function fundFromGaming(uint256 amount) external nonReentrant {
+        if (!approvedGamingApps[msg.sender]) revert UnauthorizedFundingSource();
+        _fundRewards(amount, FundingSource.GamingFees);
+    }
+
+    /// @notice Owner manages which game contracts may fund this reserve.
+    function setGamingApp(address app, bool authorized) external onlyOwner {
+        if (app == address(0)) revert ZeroAddress();
+        approvedGamingApps[app] = authorized;
+        emit GamingAppAuthorizationChanged(app, authorized);
+    }
+
+    function _fundRewards(uint256 amount, FundingSource source) private {
+        if (amount == 0) revert ZeroAmount();
         uint256 beforeBalance = stakingToken.balanceOf(address(this));
         stakingToken.safeTransferFrom(msg.sender, address(this), amount);
         uint256 received = stakingToken.balanceOf(address(this)) - beforeBalance;
         if (received != amount) revert UnsupportedTokenBehavior();
-
         rewardReserve += amount;
         totalRewardsFunded += amount;
         _assertSolvent();
-
-        emit RewardsFunded(msg.sender, amount);
+        emit RewardsFunded(msg.sender, source, amount);
     }
 
     function positionCount(address account) external view returns (uint256) {
