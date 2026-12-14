@@ -1,43 +1,47 @@
-name: Lint
+name: BOP Hoarding V2 CI
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
     branches:
       - main
+  push:
+    branches:
+      - main
+      - feature/bop-hoarding-v2-security
+
+permissions:
+  contents: read
 
 jobs:
-  ci:
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      matrix:
-        os: [ubuntu-latest]
-        node: [lts/*]
-
+  checks:
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@master
+        uses: actions/checkout@v4
 
-      - name: Setup node env
-        uses: actions/setup-node@v3
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
+          node-version: 20
           cache: yarn
+
+      - name: Enable Yarn
+        run: corepack enable
 
       - name: Install dependencies
         run: yarn install --immutable
 
-      - name: Run hardhat node, deploy contracts (& generate contracts typescript output)
-        run: yarn chain & yarn deploy
+      - name: Compile Solidity
+        run: yarn compile
 
-      - name: Run nextjs lint
+      - name: Run Hardhat tests
+        run: yarn test
+
+      - name: Lint Next.js
         run: yarn next:lint --max-warnings=0
 
-      - name: Check typings on nextjs
+      - name: Check Next.js types
         run: yarn next:check-types
 
-      - name: Run hardhat lint
+      - name: Lint Hardhat
         run: yarn hardhat:lint --max-warnings=0
