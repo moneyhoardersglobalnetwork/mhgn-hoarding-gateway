@@ -420,7 +420,7 @@ const BopHoardingPage = () => {
                             )}
                           </div>
                           {!mature && !position.withdrawn && (
-                            <p className="text-xs text-warning md:col-span-2">Withdrawing before the six-day maturity forfeits this position's accrued rewards.</p>
+                            <p className="text-xs text-warning md:col-span-2">Withdrawing before the six-day maturity forfeits this position&apos;s accrued rewards.</p>
                           )}
                         </div>
                       );
@@ -483,7 +483,7 @@ const BopHoardingPage = () => {
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>Rewards come only from BOP actually funded into the contract and scheduled by the owner.</li>
             <li>Allocation is proportional to principal multiplied by time staked during the active period, not first-come-first-served.</li>
-            <li>Positions must remain staked for six days to qualify. Early principal withdrawal forfeits that position's accrued rewards.</li>
+            <li>Positions must remain staked for six days to qualify. Early principal withdrawal forfeits that position&apos;s accrued rewards.</li>
             <li>Reward estimates can change until checkpointed. No fixed APY, payout, or token value is guaranteed.</li>
             <li>Always verify the network, contract address, and transaction details before signing.</li>
           </ul>
