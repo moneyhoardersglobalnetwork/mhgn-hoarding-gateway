@@ -6,16 +6,17 @@ Proposed non-upgradeable replacement. It is unaudited and must not be deployed t
 
 ## Contract policy
 
-- The BOP token address is immutable at construction.
+- The BOP token address and designated company treasury are immutable at construction.
 - Every deposit creates an independent position and timestamp.
 - Principal is withdrawable after six minutes.
-- Withdrawal before six days forfeits rewards.
-- Withdrawal after six days is eligible for simple, non-compounding rewards at 600 basis points (6%) per year, capped at 365 days.
-- Reward credits are capped to the unallocated funded reserve at the moment of withdrawal. Allocation is first-come-first-served. No unfunded reward debt is created and no APY is guaranteed.
-- Funding is separated by source: voluntary community donations, company-treasury contributions, and remittances from owner-approved gaming contracts. The contract records the source category in each funding event.
-- The company treasury address is immutable and supplied at deployment. Company funding can only be contributed by that address. Game contracts must be explicitly authorized by the owner before remitting fees.
-- No game-fee percentage is hard-coded. Each game must implement a separately approved fee policy; only the amount actually transferred into this reserve is counted as funded rewards.
-- Reward credits are claimed separately.
+- A position must remain staked for six days to retain reward eligibility. Withdrawing earlier returns principal but forfeits that position's accrued rewards to the unallocated reserve.
+- Reward funding is accepted from three paths: voluntary community donations, the immutable company treasury, and owner-approved gaming contracts. The source category and sender are emitted in funding events, and cumulative source totals are exposed.
+- Funding is held in an unallocated reserve until the owner starts a seven-day reward period.
+- During a reward period, BOP emissions accrue through a reward-per-token accumulator. At each point in time, the period's emission is shared pro-rata among the BOP principal then staked. A position's total allocation therefore reflects both its principal amount and how long it participated while the period was active.
+- Deposits made while a period is active participate from their deposit time onward. A position withdrawn before six days forfeits its accrued reward; that amount returns to the unallocated reserve.
+- The owner can restart a period. Any remaining scheduled budget plus the unallocated reserve is rolled into a fresh seven-day period; previously accrued user reward liabilities remain separate and are not rescheduled.
+- There is no fixed APR, APY, guaranteed payout, or promise that a reward period will be funded. Actual rewards depend on BOP contributed, the schedule, and competing stake.
+- Reward claims are made per position after its six-day maturity.
 - The owner can pause new deposits only. Withdrawals and claims remain available while paused.
 - No admin function can withdraw principal or reward liabilities.
 - Fee-on-transfer/rebasing token behavior is rejected by exact-received checks.
@@ -23,31 +24,36 @@ Proposed non-upgradeable replacement. It is unaudited and must not be deployed t
 
 ## Accounting invariant
 
-Three liabilities are tracked separately: principal owed, funded/unallocated reward reserve, and funded reward credits allocated to users but not yet claimed. Funding events identify the reported source category and sending address. A source category is an on-chain attribution label, not independent proof of the off-chain origin of funds.
+The contract separately accounts for:
+1. Principal owed to stakers.
+2. Unallocated reward reserve.
+3. Scheduled reward budget not yet emitted.
+4. Emitted rewards not yet checkpointed to individual positions.
+5. Position reward credits earned but not yet claimed.
 
-At every relevant state transition, token balance must be at least the sum of these three liabilities. Unsolicited token transfers are not counted as reward funding.
+At relevant state transitions, token balance must be at least the sum of these liabilities. Unsolicited token transfers are not counted as reward funding. Rounding dust remains accounted for and may be rolled into a later reward period.
 
-## Design limitations
+Funding source labels are on-chain attribution categories. They identify the funding method and transaction sender but do not independently prove off-chain origin. Treasury controls and game-fee reconciliation remain necessary.
 
-- 6% simple APR is a maximum calculation, not a promise. Users receive only what can be allocated from the funded reward reserve. Because allocation is first-come-first-served, later withdrawals may receive a smaller credit or zero.
-- The company treasury must not treat staked principal as reward funding. Only a separate transfer of company-owned BOP is counted as a company contribution.
-- Funding source labels do not certify the provenance of donated tokens. Off-chain treasury controls, accounting, and game fee reconciliation are still required.
-- Rewards stop accruing after 365 days.
-- This version assumes a standard, non-rebasing ERC-20.
-- Frontends should index events and paginate positions rather than request unbounded arrays.
-- The owner should be a hardware-backed multisig, not a personal hot wallet.
-- No positions or balances are migrated from the old contract. Any future migration needs separate review and explicit user consent.
+## Frontend integration
+
+- The V2 dashboard lives at `/bop-hoarding`.
+- Configure `NEXT_PUBLIC_BOP_HOARDING_V2_ADDRESS` only after the verified Amoy deployment.
+- The dashboard supports wallet connection, allowance/approval, deposits, paginated position history, principal withdrawals, per-position reward previews and claims, source funding totals, community/treasury funding, and owner controls for periods, pause state, and gaming contract authorization.
+- The external contract ABI is registered in `packages/nextjs/contracts/externalContracts.ts`; it is configured independently of the legacy generated deployments.
+- Do not point the UI at a mainnet contract until the independent audit, legal review, and release sign-off are complete.
 
 ## Required release gates
 
-1. Compile with the exact dependency lockfile and verify deployed bytecode.
-2. Run unit tests, coverage, static analysis (Slither), and fuzz/invariant tests.
-3. Complete constructor and deployment-script integration for the immutable company treasury address; add adversarial tests for malicious ERC-20 callbacks, token behavior, rounding, timestamps, reserve depletion, and all role transitions.
-4. Have an independent firm manually audit this exact commit and deployment configuration.
-5. Fix all critical/high findings and obtain auditor re-review.
-6. Deploy to Polygon Amoy; run a public test period and monitor events.
-7. Obtain written legal analysis for the actual operating entity, token distribution, reward funding, user jurisdictions, marketing, custody, and app features.
-8. Deploy mainnet only after separate release approval; publish source verification, audit report, risk disclosures, and incident response contacts.
+1. Compile with the exact dependency lockfile and verify the V2 ABI against the compiled artifact.
+2. Run unit tests, coverage, static analysis (Slither), and fuzz/invariant tests. Confirm proportional accrual, period rollover, empty-stake periods, early forfeiture, rounding, pause behavior, and solvency.
+3. Run Next.js lint, TypeScript checks, and production build; verify the wallet UX on desktop and mobile.
+4. Deploy only to Polygon Amoy with explicit BOP token and treasury addresses. Verify source and bytecode; set the frontend address only after confirming the deployment.
+5. Run a public test period with multiple wallets and varied deposit/withdrawal times; reconcile emitted, accrued, forfeited, and paid rewards.
+6. Have an independent firm manually audit the exact release commit and deployment configuration.
+7. Fix all critical/high findings and obtain auditor re-review.
+8. Obtain written legal analysis for the actual operating entity, token distribution, reward funding, user jurisdictions, marketing, custody, and app features.
+9. Deploy mainnet only after separate release approval; publish source verification, audit report, risk disclosures, and incident response contacts.
 
 ## Security review scope
 
