@@ -128,7 +128,7 @@ describe("BopHoardingV2", function () {
   it("rolls emissions back to the reserve when no BOP is staked", async function () {
     const { token, hoarding, unit } = await deployFixture();
     await fundAndStart((await ethers.getSigners())[0], token, hoarding, 12n * unit);
-    await time.increase(3 * 24 * 60 * 60);
+    await time.increase(7 * 24 * 60 * 60 + 2);
     await hoarding.startRewardPeriod();
     expect(await hoarding.rewardReserve()).to.be.greaterThan(0);
     expect(await hoarding.scheduledRewardLiability()).to.be.greaterThan(0);
@@ -152,6 +152,12 @@ describe("BopHoardingV2", function () {
     await expect(hoarding.connect(alice).deposit(unit)).to.be.reverted;
     await time.increase(6 * 60 + 1);
     await expect(hoarding.connect(alice).withdrawPrincipal(0)).not.to.be.reverted;
+  });
+
+  it("prevents reward period restarts before the current period finishes", async function () {
+    const { owner, token, hoarding, unit } = await deployFixture();
+    await fundAndStart(owner, token, hoarding, 7n * unit);
+    await expect(hoarding.connect(owner).startRewardPeriod()).to.be.revertedWithCustomError(hoarding, "RewardPeriodActive");
   });
 
   it("does not let non-owners pause or start reward periods", async function () {
