@@ -251,7 +251,7 @@ const BopHoardingPage = () => {
     <main className="min-h-screen bg-base-200 px-4 py-8 sm:px-8">
       <div className="mx-auto max-w-6xl space-y-6">
         <section className="rounded-3xl bg-neutral p-6 text-neutral-content shadow-xl sm:p-10">
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-primary">Money Hoarders Global Network</p>
+          <div className="flex flex-wrap items-center gap-3"><p className="text-sm font-semibold uppercase tracking-[0.25em] text-primary">Money Hoarders Global Network</p><span className="badge badge-warning">POLYGON AMOY TESTNET · CHAIN 80002</span></div>
           <div className="mt-3 flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div>
               <h1 className="text-4xl font-black sm:text-5xl">BOP Hoarding</h1>
@@ -459,7 +459,7 @@ const BopHoardingPage = () => {
         {message && <div className="alert alert-info break-words"><span>{message}</span><button className="btn btn-ghost btn-xs" onClick={() => setMessage("")}>Dismiss</button></div>}
 
         <section className="rounded-2xl border border-base-300 bg-base-100 p-5 text-sm text-base-content/70">
-          <h2 className="font-bold text-base-content">Important reward information</h2>
+          <h2 className="font-bold text-base-content">Testnet and reward information</h2>\n          <p className="mt-2 font-semibold text-warning">Testnet interface only. Do not send mainnet BOP or other real-value assets to this deployment.</p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>Rewards come only from BOP actually funded into the contract and scheduled by the owner.</li>
             <li>Allocation is proportional to principal multiplied by time staked during the active period, not first-come-first-served.</li>
