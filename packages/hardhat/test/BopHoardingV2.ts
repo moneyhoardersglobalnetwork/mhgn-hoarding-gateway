@@ -16,6 +16,8 @@ describe("BopHoardingV2", function () {
     const unit = 10n ** 18n;
     await token.transfer(alice.address, 10_000n * unit);
     await token.transfer(bob.address, 10_000n * unit);
+    await token.transfer(company.address, 10_000n * unit);
+    await token.transfer(game.address, 10_000n * unit);
     await token.approve(await hoarding.getAddress(), 10_000n * unit);
     await token.connect(alice).approve(await hoarding.getAddress(), 1_000_000n * unit);
     await token.connect(bob).approve(await hoarding.getAddress(), 1_000_000n * unit);
