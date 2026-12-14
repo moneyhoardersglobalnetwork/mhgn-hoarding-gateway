@@ -309,6 +309,13 @@ const externalContracts = {
   },
   {
     "type": "function",
+    "name": "approvedGamingApps",
+    "stateMutability": "view",
+    "inputs": [{ "name": "", "type": "address" }],
+    "outputs": [{ "name": "", "type": "bool" }]
+  },
+  {
+    "type": "function",
     "name": "companyTreasury",
     "stateMutability": "view",
     "inputs": [],
