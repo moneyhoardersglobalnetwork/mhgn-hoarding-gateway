@@ -32,6 +32,11 @@ export const menuLinks: HeaderMenuLink[] = [
     icon: <CurrencyDollarIcon className="h-4 w-4" />,
   },
   {
+    label: "BOP Hoarding V2",
+    href: "/bop-hoarding",
+    icon: <SparklesIcon className="h-4 w-4" />,
+  },
+  {
     label: "MHGD UI",
     href: "/mhgd-ui",
     icon: <BanknotesIcon className="h-4 w-4" />,
