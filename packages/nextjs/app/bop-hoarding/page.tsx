@@ -163,6 +163,8 @@ const BopHoardingPage = () => {
   const isOwner = Boolean(address && owner && address.toLowerCase() === owner.toLowerCase());
   const isCompanyTreasury = Boolean(address && companyTreasury && address.toLowerCase() === companyTreasury.toLowerCase());
   const periodIsActive = Boolean(periodFinish && Date.now() / 1000 < Number(periodFinish));
+  const enoughDepositBalance = Boolean(depositAmount && bopBalance !== undefined && bopBalance >= depositAmount);
+  const enoughDonationBalance = Boolean(donationAmount && bopBalance !== undefined && bopBalance >= donationAmount);
   const enoughDepositAllowance = Boolean(depositAmount && allowance !== undefined && allowance >= depositAmount);
   const enoughDonationAllowance = Boolean(donationAmount && allowance !== undefined && allowance >= donationAmount);
 
@@ -308,11 +310,11 @@ const BopHoardingPage = () => {
                   </label>
                   <div className="card-actions mt-3">
                     {depositAmount && !enoughDepositAllowance ? (
-                      <button className="btn btn-primary w-full" disabled={tokenMining || hoardingMining} onClick={() => approve(depositAmount)}>
+                      <button className="btn btn-primary w-full" disabled={tokenMining || hoardingMining || !enoughDepositBalance} onClick={() => approve(depositAmount)}>
                         {tokenMining ? "Approving…" : "Approve BOP"}
                       </button>
                     ) : (
-                      <button className="btn btn-primary w-full" disabled={!depositAmount || !enoughDepositAllowance || tokenMining || hoardingMining} onClick={deposit}>
+                      <button className="btn btn-primary w-full" disabled={!depositAmount || !enoughDepositBalance || !enoughDepositAllowance || tokenMining || hoardingMining} onClick={deposit}>
                         {hoardingMining ? "Confirm in wallet…" : "Hoard BOP"}
                       </button>
                     )}
@@ -332,11 +334,11 @@ const BopHoardingPage = () => {
                   </label>
                   <div className="card-actions mt-3">
                     {donationAmount && !enoughDonationAllowance ? (
-                      <button className="btn btn-outline btn-primary w-full" disabled={tokenMining || hoardingMining} onClick={() => approve(donationAmount)}>
+                      <button className="btn btn-outline btn-primary w-full" disabled={tokenMining || hoardingMining || !enoughDonationBalance} onClick={() => approve(donationAmount)}>
                         {tokenMining ? "Approving…" : "Approve BOP contribution"}
                       </button>
                     ) : (
-                      <button className="btn btn-outline btn-primary w-full" disabled={!donationAmount || !enoughDonationAllowance || tokenMining || hoardingMining} onClick={donate}>
+                      <button className="btn btn-outline btn-primary w-full" disabled={!donationAmount || !enoughDonationBalance || !enoughDonationAllowance || tokenMining || hoardingMining} onClick={donate}>
                         {isCompanyTreasury ? "Contribute company rewards" : "Donate to reward pool"}
                       </button>
                     )}
