@@ -38,6 +38,7 @@ const formatDate = (timestamp?: bigint) =>
 const BopHoardingPage = () => {
   const { address } = useAccount();
   const { data: hoardingContract } = useDeployedContractInfo("BopHoardingV2");
+  const { data: bopTokenContract } = useDeployedContractInfo("BopToken");
   const configuredAddress = hoardingContract?.address;
   const configured = Boolean(configuredAddress && configuredAddress.toLowerCase() !== zeroAddress);
   const [depositInput, setDepositInput] = useState("");
@@ -282,6 +283,15 @@ const BopHoardingPage = () => {
               <p className="text-xs text-neutral-content/70">Period ends</p>
               <p className="mt-1 text-lg font-bold">{formatDate(periodFinish)}</p>
             </div>
+          </div>
+          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-neutral-content/70">
+            <span>BOP token: {bopTokenContract?.address ?? "Not found"}</span>
+            <span>V2 staking: {configuredAddress ?? "Not configured"}</span>
+            {configuredAddress && (
+              <a className="link link-primary" href={`https://amoy.polygonscan.com/address/${configuredAddress}`} target="_blank" rel="noreferrer">
+                Verify V2 on Amoy explorer
+              </a>
+            )}
           </div>
         </section>
 
