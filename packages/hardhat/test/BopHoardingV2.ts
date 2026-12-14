@@ -32,6 +32,8 @@ describe("BopHoardingV2", function () {
     await token.connect(company).approve(await hoarding.getAddress(), 7n * unit);
     await hoarding.connect(company).donateCompanyRewards(7n * unit);
     expect(await hoarding.rewardReserve()).to.equal(12n * unit);
+    expect(await hoarding.totalFundedBySource(0)).to.equal(5n * unit);
+    expect(await hoarding.totalFundedBySource(1)).to.equal(7n * unit);
     await expect(hoarding.connect(alice).donateCompanyRewards(unit))
       .to.be.revertedWithCustomError(hoarding, "UnauthorizedFundingSource");
   });
@@ -94,7 +96,7 @@ describe("BopHoardingV2", function () {
     const principal = 100n * unit;
     const reserve = 100n * unit;
     await token.approve(await hoarding.getAddress(), reserve);
-    await hoarding.fundRewards(reserve);
+    await hoarding.donateCommunityRewards(reserve);
     await hoarding.connect(alice).deposit(principal);
     await time.increase(6 * 24 * 60 * 60 + 1);
 
@@ -118,7 +120,7 @@ describe("BopHoardingV2", function () {
     await token.transfer(alice.address, principal - currentBalance);
     await token.connect(alice).approve(await hoarding.getAddress(), principal);
     await token.approve(await hoarding.getAddress(), smallReserve);
-    await hoarding.fundRewards(smallReserve);
+    await hoarding.donateCommunityRewards(smallReserve);
     await hoarding.connect(alice).deposit(principal);
     await time.increase(365 * 24 * 60 * 60);
     await hoarding.connect(alice).withdrawPrincipal(0);
