@@ -1,77 +1,56 @@
 import React from "react";
 import Link from "next/link";
 import { hardhat } from "viem/chains";
-import { CurrencyDollarIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import { HeartIcon } from "@heroicons/react/24/outline";
+import { CurrencyDollarIcon, MagnifyingGlassIcon, HeartIcon } from "@heroicons/react/24/outline";
 import { SwitchTheme } from "~~/components/SwitchTheme";
-import { BuidlGuidlLogo } from "~~/components/assets/BuidlGuidlLogo";
 import { Faucet } from "~~/components/scaffold-eth";
 import { useTargetNetwork } from "~~/hooks/scaffold-eth/useTargetNetwork";
 import { useGlobalState } from "~~/services/store/store";
 
-/**
- * Site footer
- */
+/** Site footer */
 export const Footer = () => {
   const nativeCurrencyPrice = useGlobalState(state => state.nativeCurrencyPrice);
   const { targetNetwork } = useTargetNetwork();
   const isLocalNetwork = targetNetwork.id === hardhat.id;
 
   return (
-    <div className="min-h-0 py-5 px-1 mb-11 lg:mb-0 bg-[url('/assets/background.jpeg')]">
-      <div>
-        <div className="fixed flex justify-between items-center w-full z-10 p-4 bottom-0 left-0 pointer-events-none">
-          <div className="flex flex-col md:flex-row gap-2 pointer-events-auto">
-            {nativeCurrencyPrice > 0 && (
-              <div>
-                <div className="btn btn-primary btn-sm font-normal gap-1 cursor-auto">
-                  <CurrencyDollarIcon className="h-4 w-4" />
-                  <span>{nativeCurrencyPrice.toFixed(2)}</span>
-                </div>
-              </div>
-            )}
-            {isLocalNetwork && (
-              <>
-                <Faucet />
-                <Link href="/blockexplorer" passHref className="btn btn-primary btn-sm font-normal gap-1">
-                  <MagnifyingGlassIcon className="h-4 w-4" />
-                  <span>Block Explorer</span>
-                </Link>
-              </>
-            )}
-          </div>
-          <SwitchTheme className={`pointer-events-auto ${isLocalNetwork ? "self-end md:self-auto" : ""}`} />
+    <footer className="relative mt-16 border-t border-violet-200/70 bg-[#1e1b32] text-white">
+      <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="m-0 text-sm font-bold tracking-wide text-white">MHGN Hoarding Gateway</p>
+          <p className="m-0 mt-1 text-xs text-violet-100/55">A Money Hoarders Global Network ecosystem product.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-violet-100/70">
+          <a href="https://github.com/moneyhoardersglobalnetwork/mhgn-hoarding-gateway" target="_blank" rel="noreferrer" className="hover:text-white">GitHub</a>
+          <a href="https://moneyhoardersglobal.net" target="_blank" rel="noreferrer" className="hover:text-white">MHGN Website</a>
+          <a href="https://t.me/joinchat/KByvmRe5wkR-8F_zz6AjpA" target="_blank" rel="noreferrer" className="hover:text-white">Support</a>
+          <span className="text-violet-100/30">·</span>
+          <span>Built with <HeartIcon className="inline h-3.5 w-3.5 text-fuchsia-300" /> by MHGN Core Devs</span>
         </div>
       </div>
-      <div className="w-full">
-        <ul className="menu menu-horizontal w-full">
-          <div className="flex justify-center items-center gap-2 text-sm w-full">
-            <div className="text-center">
-              <a href="https://github.com/moneyhoardersglobalnetwork/mhgn-hoarding-gateway-full" target="_blank" rel="noreferrer" className="link">
-                Fork me
-              </a>
+
+      <div className="pointer-events-none fixed bottom-3 left-3 right-3 z-40 flex items-end justify-between">
+        <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+          {nativeCurrencyPrice > 0 && (
+            <div className="flex items-center gap-1 rounded-full border border-white/15 bg-[#242039]/95 px-3 py-2 text-xs font-medium text-white shadow-lg backdrop-blur">
+              <CurrencyDollarIcon className="h-4 w-4 text-violet-200" />
+              <span>{nativeCurrencyPrice.toFixed(2)}</span>
             </div>
-            <span>·</span>
-            <div>
-              Built with <HeartIcon className="inline-block h-4 w-4" /> by 🏰{" "}
-              <a
-                href="https://buidlguidl.com/"
-                target="_blank"
-                rel="noreferrer"
-                className="underline underline-offset-2"
-              >
-                M.H.G.N Core Devs + BuidlGuidl
-              </a>
-            </div>
-            <span>·</span>
-            <div className="text-center">
-              <a href="https://t.me/joinchat/KByvmRe5wkR-8F_zz6AjpA" target="_blank" rel="noreferrer" className="link">
-                Support
-              </a>
-            </div>
-          </div>
-        </ul>
+          )}
+          {isLocalNetwork && (
+            <>
+              <Faucet />
+              <Link href="/blockexplorer" className="btn btn-primary btn-sm gap-1">
+                <MagnifyingGlassIcon className="h-4 w-4" />
+                <span>Explorer</span>
+              </Link>
+            </>
+          )}
+        </div>
+        <div className="pointer-events-auto rounded-full border border-violet-200/30 bg-white/90 p-1 shadow-lg">
+          <SwitchTheme />
+        </div>
       </div>
-    </div>
+    </footer>
   );
 };
