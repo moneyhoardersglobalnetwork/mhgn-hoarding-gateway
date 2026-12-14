@@ -4,13 +4,13 @@ import { time } from "@nomicfoundation/hardhat-network-helpers";
 
 describe("BopHoardingV2", function () {
   async function deployFixture() {
-    const [owner, alice, bob] = await ethers.getSigners();
+    const [owner, alice, bob, company, game] = await ethers.getSigners();
     const Token = await ethers.getContractFactory("BopToken");
     const token = await Token.deploy();
     await token.waitForDeployment();
 
     const Hoarding = await ethers.getContractFactory("BopHoardingV2");
-    const hoarding = await Hoarding.deploy(await token.getAddress());
+    const hoarding = await Hoarding.deploy(await token.getAddress(), company.address);
     await hoarding.waitForDeployment();
 
     const unit = 10n ** 18n;
@@ -20,8 +20,33 @@ describe("BopHoardingV2", function () {
     await token.connect(alice).approve(await hoarding.getAddress(), 1_000_000n * unit);
     await token.connect(bob).approve(await hoarding.getAddress(), 1_000_000n * unit);
 
-    return { owner, alice, bob, token, hoarding, unit };
+    return { owner, alice, bob, company, game, token, hoarding, unit };
   }
+
+  it("attributes community donations and company contributions separately", async function () {
+    const { alice, company, token, hoarding, unit } = await deployFixture();
+    await token.connect(alice).approve(await hoarding.getAddress(), 5n * unit);
+    await hoarding.connect(alice).donateCommunityRewards(5n * unit);
+    await token.connect(company).approve(await hoarding.getAddress(), 7n * unit);
+    await hoarding.connect(company).donateCompanyRewards(7n * unit);
+    expect(await hoarding.rewardReserve()).to.equal(12n * unit);
+    await expect(hoarding.connect(alice).donateCompanyRewards(unit))
+      .to.be.revertedWithCustomError(hoarding, "UnauthorizedFundingSource");
+  });
+
+  it("accepts gaming fees only from owner-approved game contracts", async function () {
+    const { owner, alice, game, token, hoarding, unit } = await deployFixture();
+    await token.connect(game).approve(await hoarding.getAddress(), 9n * unit);
+    await expect(hoarding.connect(game).fundFromGaming(9n * unit))
+      .to.be.revertedWithCustomError(hoarding, "UnauthorizedFundingSource");
+    await hoarding.connect(owner).setGamingApp(game.address, true);
+    await hoarding.connect(game).fundFromGaming(9n * unit);
+    expect(await hoarding.rewardReserve()).to.equal(9n * unit);
+    await hoarding.connect(owner).setGamingApp(game.address, false);
+    await token.connect(alice).approve(await hoarding.getAddress(), unit);
+    await expect(hoarding.connect(game).fundFromGaming(unit))
+      .to.be.revertedWithCustomError(hoarding, "UnauthorizedFundingSource");
+  });
 
   it("creates independent positions and timestamps each deposit", async function () {
     const { alice, hoarding, unit } = await deployFixture();
