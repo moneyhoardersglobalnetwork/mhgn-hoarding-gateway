@@ -35,6 +35,7 @@ contract BopHoardingV2 is Ownable, Pausable, ReentrancyGuard {
     enum FundingSource { CommunityDonation, CompanyContribution, GamingFees }
     address public immutable companyTreasury;
     mapping(address => bool) public approvedGamingApps;
+    mapping(FundingSource => uint256) public totalFundedBySource;
 
     IERC20 public immutable stakingToken;
 
@@ -187,6 +188,7 @@ contract BopHoardingV2 is Ownable, Pausable, ReentrancyGuard {
         if (received != amount) revert UnsupportedTokenBehavior();
         rewardReserve += amount;
         totalRewardsFunded += amount;
+        totalFundedBySource[source] += amount;
         _assertSolvent();
         emit RewardsFunded(msg.sender, source, amount);
     }
